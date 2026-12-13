@@ -91,7 +91,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
                         : value.translation.height
                     let offset = state / self.tickSpacing
                     let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-                    let clamped = Int(newIndex.clamped(0.0, CGFloat(self.tickCount - 1)))
+                    let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
                     if self.values[clamped] != self.selection {
                         self.selection = self.values[clamped]
                     }
@@ -109,7 +109,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
                         : value.translation.height
                     let offset = translation / self.tickSpacing
                     let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-                    let clamped = Int(newIndex.clamped(0.0, CGFloat(self.tickCount - 1)))
+                    let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
                     self.selection = self.values[clamped]
                     self.baseIndex = clamped
                     self.isDragging = false
@@ -142,8 +142,8 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
             return Array(repeating: 1.0, count: self.tickCount)
         }
         let center = viewSize / 2.0
-        let plateau = self.fadePlateau.clamped(0.0, 1.0) * center
-        let minOpacity = self.fadeMinOpacity.clamped(0.0, 1.0)
+        let plateau = self.fadePlateau.clamped(to: 0.0...1.0) * center
+        let minOpacity = self.fadeMinOpacity.clamped(to: 0.0...1.0)
         return (0..<self.tickCount)
             .map { index in
                 let tickCenter = dragOffset + CGFloat(index) * self.tickSpacing

@@ -17,7 +17,7 @@ struct RulerTickMark: View {
     var opacity: Double = 1.0
 
     var body: some View {
-        let ratio = self.isMajor ? 1.0 : self.tickStyle.minorLengthRatio.clamped(0.0, 1.0)
+        let ratio = self.isMajor ? 1.0 : self.tickStyle.minorLengthRatio.clamped(to: 0.0...1.0)
         let tickLength = self.crossAxisSize * ratio
         let baseColor = self.isMajor ? self.tickStyle.majorColor : self.tickStyle.minorColor
         let color = baseColor.opacity(self.opacity)

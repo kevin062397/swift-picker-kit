@@ -40,7 +40,7 @@ public struct ContinuousPicker<Value: BinaryFloatingPoint>: View {
     }
 
     public var body: some View {
-        let clamped = self.value.clamped(self.range.lowerBound, self.range.upperBound)
+        let clamped = self.value.clamped(to: self.range)
 
         if let step = self.step {
             // Stepped: snaps to discrete tick values

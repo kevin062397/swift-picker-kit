@@ -6,7 +6,7 @@
 //
 
 extension Comparable {
-    func clamped(_ lower: Self, _ upper: Self) -> Self {
-        return min(max(self, lower), upper)
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        return min(max(self, range.lowerBound), range.upperBound)
     }
 }

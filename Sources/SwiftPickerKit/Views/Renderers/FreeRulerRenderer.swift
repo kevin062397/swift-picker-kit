@@ -14,7 +14,7 @@ func freePickerValue<Value: BinaryFloatingPoint>(
 ) -> Value {
     let span = range.upperBound - range.lowerBound
     let proposedValue = startValue - dragFraction * span
-    return proposedValue.clamped(range.lowerBound, range.upperBound)
+    return proposedValue.clamped(to: range)
 }
 
 /// A ruler renderer for step-less continuous ranges.
@@ -151,8 +151,8 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
             return Array(repeating: 1.0, count: self.tickCount)
         }
         let center = viewSize / 2.0
-        let plateau = self.fadePlateau.clamped(0.0, 1.0) * center
-        let minOpacity = self.fadeMinOpacity.clamped(0.0, 1.0)
+        let plateau = self.fadePlateau.clamped(to: 0.0...1.0) * center
+        let minOpacity = self.fadeMinOpacity.clamped(to: 0.0...1.0)
         return (0..<self.tickCount)
             .map { index in
                 let tickCenter = dragOffset + CGFloat(index) * self.tickSpacing

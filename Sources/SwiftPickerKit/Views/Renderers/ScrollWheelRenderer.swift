@@ -41,7 +41,7 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
     private func itemOpacity(index: Int, dragOffset: CGFloat, viewSize: CGFloat) -> Double {
         guard self.fadeStrength > 0.0 else { return 1.0 }
         let center = viewSize / 2.0
-        let plateau = self.fadePlateau.clamped(0.0, 1.0) * center
+        let plateau = self.fadePlateau.clamped(to: 0.0...1.0) * center
         // Item center in screen coordinates
         let itemCenter = dragOffset + CGFloat(index) * self.itemLength + self.itemLength / 2.0
         let distance = abs(itemCenter - center)
@@ -49,7 +49,7 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
         let fadeDistance = center - plateau
         guard fadeDistance > 0.0 else { return 1.0 }
         let normalizedDistance = (distance - plateau) / fadeDistance
-        return max(self.fadeMinOpacity.clamped(0.0, 1.0), 1.0 - Double(normalizedDistance * self.fadeStrength))
+        return max(self.fadeMinOpacity.clamped(to: 0.0...1.0), 1.0 - Double(normalizedDistance * self.fadeStrength))
     }
 
     var body: some View {
@@ -141,7 +141,7 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
         let translation = self.orientation == .horizontal ? value.translation.width : value.translation.height
         let offset = translation / self.itemLength
         let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-        let clamped = Int(newIndex.clamped(0.0, CGFloat(self.values.count - 1)))
+        let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.values.count - 1)))
         if self.values[clamped] != self.selection {
             // Suppress animation on selection writes during drag so that AnyView node replacement (inside custom styles) is instant — no position jump
             withAnimation(.none) {
