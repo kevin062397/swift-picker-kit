@@ -86,7 +86,7 @@ extension View {
 
     /// Sets the minimum opacity applied to tick marks and labels at the edges of the view.
     ///
-    /// - Parameter opacity: A value in `0...1`. `0.0` (default) means fully transparent at the edge.
+    /// - Parameter opacity: A value in `0.0...1.0`. `0.0` (default) means fully transparent at the edge.
     ///   `1.0` effectively disables the fade-out effect.
     public func pickerRulerFadeMinOpacity(_ opacity: Double) -> some View {
         self.environment(\.pickerRulerFadeMinOpacity, opacity)
@@ -123,7 +123,7 @@ extension View {
     /// Sets the length of each item cell along the scroll axis in a scroll wheel picker.
     ///
     /// This controls how wide (horizontal) or tall (vertical) each item is, and therefore
-    /// how many items are visible at once. Default is `60`.
+    /// how many items are visible at once. Default is `60.0`.
     /// - Parameter length: The item cell length in points.
     public func pickerScrollWheelItemLength(_ length: CGFloat) -> some View {
         self.environment(\.pickerScrollWheelItemLength, length)

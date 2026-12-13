@@ -18,7 +18,7 @@ public struct PickerScrollWheelStyleConfiguration {
         public let isSelected: Bool
 
         /// Fractional distance from the centered position.
-        /// `0` = centered, `±1` = one item-width away from center.
+        /// `0.0` = centered, `±1.0` = one item-width away from center.
         /// Updates continuously during drag for real-time visual feedback.
         /// Note: the renderer applies fade-out opacity independently via
         /// `.pickerRulerFadeStrength` — custom styles may additionally use

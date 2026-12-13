@@ -116,7 +116,7 @@ VStack {
     }
     .pickerDisplayStyle(.scrollWheel)
     .pickerOrientation(.horizontal)
-    .frame(height: 30)
+    .frame(height: 30.0)
 }
 ```
 
@@ -136,7 +136,7 @@ VStack {
     }
     .pickerDisplayStyle(.tickMarkRuler)
     .pickerOrientation(.horizontal)
-    .frame(height: 30)
+    .frame(height: 30.0)
 }
 ```
 
@@ -153,9 +153,9 @@ import SwiftPickerKit
 VStack {
     Text(String(format: "%.3f", value))
         .font(.body.monospacedDigit())
-    ContinuousPicker(value: $value, in: 0...1, step: 0.1)
+    ContinuousPicker(value: $value, in: 0.0...1.0, step: 0.1)
         .pickerOrientation(.horizontal)
-        .frame(height: 30)
+        .frame(height: 30.0)
 }
 ```
 
@@ -168,9 +168,9 @@ import SwiftPickerKit
 VStack {
     Text(String(format: "%.3f", value))
         .font(.body.monospacedDigit())
-    ContinuousPicker(value: $value, in: 0...1)
+    ContinuousPicker(value: $value, in: 0.0...1.0)
         .pickerOrientation(.horizontal)
-        .frame(height: 30)
+        .frame(height: 30.0)
 }
 ```
 
@@ -213,11 +213,11 @@ Mirrors SwiftUI `Slider`'s `onEditingChanged` — fires `true` when drag starts,
 
 ### Scroll wheel item length
 
-Controls how wide (horizontal) or tall (vertical) each item cell is in the scroll wheel, which determines how many items are visible at once. Default is `60`.
+Controls how wide (horizontal) or tall (vertical) each item cell is in the scroll wheel, which determines how many items are visible at once. Default is `60.0`.
 
 ```swift
-.pickerScrollWheelItemLength(40)  // narrower items, more visible at once
-.pickerScrollWheelItemLength(80)  // wider items, fewer visible at once
+.pickerScrollWheelItemLength(40.0)  // narrower items, more visible at once
+.pickerScrollWheelItemLength(80.0)  // wider items, fewer visible at once
 ```
 
 ### Custom styles
@@ -262,7 +262,7 @@ TickMarkRulerRenderer(selection: $selected, values: values)
 All pickers fade items toward the edges of the visible area. Three modifiers control the effect:
 
 ```swift
-// How aggressively items fade (0 = off, 1.0 = default, >1 = reaches minimum before edge)
+// How aggressively items fade (0.0 = off, 1.0 = default, >1.0 = reaches minimum before edge)
 .pickerRulerFadeStrength(1.0)
 
 // Central zone where opacity is always 1.0 (fraction of half-view, 0.5 = default)
@@ -278,18 +278,18 @@ Configures the visual appearance of tick marks and the center indicator on ruler
 
 ```swift
 // Full customization
-ContinuousPicker(value: $value, in: 0...1, step: 0.1)
+ContinuousPicker(value: $value, in: 0.0...1.0, step: 0.1)
     .pickerRulerTickStyle(PickerRulerTickStyle(
         majorColor: .white.opacity(0.8),
         minorColor: .white.opacity(0.4),
         lineWidth: 1.5,
         minorLengthRatio: 0.5,   // minor ticks are half the height of major ticks
         indicatorColor: .yellow,
-        indicatorLineWidth: 2
+        indicatorLineWidth: 2.0
     ))
 
 // Partial customization — only override what you need
-ContinuousPicker(value: $value, in: 0...1)
+ContinuousPicker(value: $value, in: 0.0...1.0)
     .pickerRulerTickStyle(PickerRulerTickStyle(indicatorColor: .red))
 ```
 
@@ -299,10 +299,10 @@ ContinuousPicker(value: $value, in: 0...1)
 | -------------------- | ----------------------------- | -------------------------------------------------- |
 | `majorColor`         | `Color.primary.opacity(0.5)`  | Color of major tick marks                          |
 | `minorColor`         | `Color.primary.opacity(0.25)` | Color of minor tick marks                          |
-| `lineWidth`          | `1`                           | Width of all tick marks in points                  |
-| `minorLengthRatio`   | `2/3`                         | Minor tick length as a fraction of cross-axis size |
+| `lineWidth`          | `1.0`                         | Width of all tick marks in points                  |
+| `minorLengthRatio`   | `2.0 / 3.0`                   | Minor tick length as a fraction of cross-axis size |
 | `indicatorColor`     | `Color.accentColor`           | Color of the center indicator                      |
-| `indicatorLineWidth` | `3`                           | Width of the center indicator in points            |
+| `indicatorLineWidth` | `3.0`                         | Width of the center indicator in points            |
 
 ## Custom Styles
 
@@ -343,7 +343,7 @@ struct DarkRulerStyle: PickerTickMarkRulerStyle {
     }
 }
 
-ContinuousPicker(value: $value, in: 0...1, step: 0.05)
+ContinuousPicker(value: $value, in: 0.0...1.0, step: 0.05)
     .pickerTickMarkRulerStyle(DarkRulerStyle())
 ```
 
