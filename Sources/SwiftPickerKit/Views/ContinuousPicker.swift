@@ -39,38 +39,21 @@ public struct ContinuousPicker<Value: BinaryFloatingPoint>: View {
         self.step = step
     }
 
-    private var steppedValues: [Value] {
-        guard let step = self.step, step > 0.0 else { return [] }
-        let lower = self.range.lowerBound
-        let upper = self.range.upperBound
-        var result: [Value] = []
-        var current = lower
-        while current < upper - step * 0.0001 {
-            result.append(current)
-            current += step
-        }
-        result.append(upper)
-        return result
-    }
-
-    private func nearestSteppedValue(to target: Value) -> Value {
-        return self.steppedValues.min(by: { abs($0 - target) < abs($1 - target) }) ?? target
-    }
-
     public var body: some View {
         let clamped = self.value.clamped(self.range.lowerBound, self.range.upperBound)
 
-        if self.step != nil {
+        if let step = self.step {
             // Stepped: snaps to discrete tick values
+            let scale = SteppedPickerScale(range: self.range, step: step)
             let snappedValue = Binding<Value>(
                 get: {
-                    self.nearestSteppedValue(to: clamped)
+                    scale.nearestValue(to: clamped)
                 },
                 set: {
                     self.value = $0
                 }
             )
-            TickMarkRulerRenderer(selection: snappedValue, values: self.steppedValues)
+            TickMarkRulerRenderer(selection: snappedValue, values: scale.values)
         } else {
             // Step-less: free continuous drag, no snapping
             let continuousValue = Binding<Value>(
@@ -83,6 +66,31 @@ public struct ContinuousPicker<Value: BinaryFloatingPoint>: View {
             )
             FreeRulerRenderer(value: continuousValue, in: self.range)
         }
+    }
+}
+
+struct SteppedPickerScale<Value: BinaryFloatingPoint> {
+    let values: [Value]
+
+    init(range: ClosedRange<Value>, step: Value) {
+        guard step > 0.0 else {
+            self.values = []
+            return
+        }
+
+        let upper = range.upperBound
+        var values: [Value] = []
+        var current = range.lowerBound
+        while current < upper - step * 0.0001 {
+            values.append(current)
+            current += step
+        }
+        values.append(upper)
+        self.values = values
+    }
+
+    func nearestValue(to target: Value) -> Value {
+        self.values.min(by: { abs($0 - target) < abs($1 - target) }) ?? target
     }
 }
 

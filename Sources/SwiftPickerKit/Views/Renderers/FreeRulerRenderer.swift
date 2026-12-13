@@ -7,6 +7,16 @@
 
 import SwiftUI
 
+func freePickerValue<Value: BinaryFloatingPoint>(
+    from startValue: Value,
+    dragFraction: Value,
+    in range: ClosedRange<Value>
+) -> Value {
+    let span = range.upperBound - range.lowerBound
+    let proposedValue = startValue - dragFraction * span
+    return proposedValue.clamped(range.lowerBound, range.upperBound)
+}
+
 /// A ruler renderer for step-less continuous ranges.
 /// Drag moves the ruler freely with no snapping — value updates proportionally to position.
 struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
@@ -96,9 +106,11 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
                         ? gestureValue.translation.width
                         : gestureValue.translation.height
                     state = translation
-                    let delta = Value(translation) / Value(self.totalLength) * self.span
-                    let newValue = (self.startValue - delta)
-                        .clamped(self.range.lowerBound, self.range.upperBound)
+                    let newValue = freePickerValue(
+                        from: self.startValue,
+                        dragFraction: Value(translation) / Value(self.totalLength),
+                        in: self.range
+                    )
                     if newValue != self.value {
                         self.value = newValue
                     }

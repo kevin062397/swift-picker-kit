@@ -2,8 +2,17 @@ import Testing
 
 @testable import SwiftPickerKit
 
-@Test func example() async {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-    // Swift Testing Documentation
-    // https://developer.apple.com/documentation/testing
+@Test func steppedSelectionSnapsAndReachesUpperEndpoint() {
+    let scale = SteppedPickerScale(range: 1.0...6.0, step: 1.5)
+
+    #expect(scale.nearestValue(to: 2.25) == 2.5)
+    #expect(scale.nearestValue(to: 5.875) == 6.0)
+}
+
+@Test func freeSelectionPreservesFractionsAndClampsAtBothBounds() {
+    let range = 10.0...20.0
+
+    #expect(freePickerValue(from: 13.0, dragFraction: -0.125, in: range) == 14.25)
+    #expect(freePickerValue(from: 19.0, dragFraction: -0.25, in: range) == 20.0)
+    #expect(freePickerValue(from: 11.0, dragFraction: 0.25, in: range) == 10.0)
 }
