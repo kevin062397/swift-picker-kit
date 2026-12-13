@@ -79,7 +79,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                 .clipped()
                 .overlay(alignment: .topLeading) {
-                    if let labelContent = self.labelContent, self.labelPlacement != .none {
+                    if let labelContent, self.labelPlacement != .none {
                         RulerLabelStack(
                             crossAxisSize: crossAxisSize,
                             tickCount: self.tickCount,
