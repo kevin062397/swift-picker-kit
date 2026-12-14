@@ -28,13 +28,13 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
     let values: [Value]
     /// Distance between tick centers in points.
     var tickSpacing: CGFloat = 10.0
-    var majorTickEvery: Int = 10
+    var majorTickInterval: Int = 10
 
-    init(selection: Binding<Value>, values: [Value], tickSpacing: CGFloat = 10.0, majorTickEvery: Int = 10) {
+    init(selection: Binding<Value>, values: [Value], tickSpacing: CGFloat = 10.0, majorTickInterval: Int = 10) {
         self._selection = selection
         self.values = values
         self.tickSpacing = tickSpacing
-        self.majorTickEvery = majorTickEvery
+        self.majorTickInterval = majorTickInterval
         self._baseIndex = State(initialValue: values.firstIndex(of: selection.wrappedValue) ?? 0)
     }
 
@@ -53,7 +53,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
             let dragOffset = centerOffset - CGFloat(self.baseIndex) * self.tickSpacing + self.dragTranslation
             let crossAxisSize = self.orientation == .horizontal ? proxy.size.height : proxy.size.width
 
-            let opacities = self.tickOpacities(dragOffset: dragOffset, viewSize: viewSize)
+            let opacities = self.calculateTickOpacities(dragOffset: dragOffset, viewSize: viewSize)
 
             self.tickContent(proxy: proxy, opacities: opacities)
                 .offset(
@@ -68,7 +68,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
                             crossAxisSize: crossAxisSize,
                             tickCount: self.tickCount,
                             tickSpacing: self.tickSpacing,
-                            majorTickEvery: self.majorTickEvery,
+                            majorTickInterval: self.majorTickInterval,
                             labelContent: labelContent,
                             opacities: opacities
                         )
@@ -91,9 +91,9 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
                         : value.translation.height
                     let offset = state / self.tickSpacing
                     let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-                    let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
-                    if self.values[clamped] != self.selection {
-                        self.selection = self.values[clamped]
+                    let clampedIndex = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
+                    if self.values[clampedIndex] != self.selection {
+                        self.selection = self.values[clampedIndex]
                     }
                 }
                 .onChanged { _ in
@@ -109,9 +109,9 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
                         : value.translation.height
                     let offset = translation / self.tickSpacing
                     let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-                    let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
-                    self.selection = self.values[clamped]
-                    self.baseIndex = clamped
+                    let clampedIndex = Int(newIndex.clamped(to: 0.0...CGFloat(self.tickCount - 1)))
+                    self.selection = self.values[clampedIndex]
+                    self.baseIndex = clampedIndex
                     self.isDragging = false
                     self.onEditingChanged?(false)
                 }
@@ -137,7 +137,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
         }
     }
 
-    private func tickOpacities(dragOffset: CGFloat, viewSize: CGFloat) -> [Double] {
+    private func calculateTickOpacities(dragOffset: CGFloat, viewSize: CGFloat) -> [Double] {
         guard self.fadeStrength > 0.0 else {
             return Array(repeating: 1.0, count: self.tickCount)
         }
@@ -187,7 +187,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
             HStack(spacing: self.tickSpacing - 1.0) {
                 ForEach(0..<self.tickCount, id: \.self) { index in
                     RulerTickMark(
-                        isMajor: index % self.majorTickEvery == 0,
+                        isMajor: index % self.majorTickInterval == 0,
                         crossAxisSize: proxy.size.height,
                         orientation: self.orientation,
                         opacity: opacities.indices.contains(index) ? opacities[index] : 1.0
@@ -198,7 +198,7 @@ struct TickMarkRulerRenderer<Value: Hashable>: View {
             VStack(spacing: self.tickSpacing - 1.0) {
                 ForEach(0..<self.tickCount, id: \.self) { index in
                     RulerTickMark(
-                        isMajor: index % self.majorTickEvery == 0,
+                        isMajor: index % self.majorTickInterval == 0,
                         crossAxisSize: proxy.size.width,
                         orientation: self.orientation,
                         opacity: opacities.indices.contains(index) ? opacities[index] : 1.0

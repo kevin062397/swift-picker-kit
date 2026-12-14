@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-func freePickerValue<Value: BinaryFloatingPoint>(
+func calculateDraggedValue<Value: BinaryFloatingPoint>(
     from startValue: Value,
     dragFraction: Value,
     in range: ClosedRange<Value>
@@ -33,7 +33,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
     let range: ClosedRange<Value>
 
     var tickSpacing: CGFloat = 10.0
-    var majorTickEvery: Int = 10
+    var majorTickInterval: Int = 10
 
     @GestureState private var dragTranslation: CGFloat = 0.0
     @State private var startValue: Value
@@ -51,11 +51,16 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
         return CGFloat(self.tickCount - 1) * self.tickSpacing
     }
 
-    init(value: Binding<Value>, in range: ClosedRange<Value>, tickSpacing: CGFloat = 10.0, majorTickEvery: Int = 10) {
+    init(
+        value: Binding<Value>,
+        in range: ClosedRange<Value>,
+        tickSpacing: CGFloat = 10.0,
+        majorTickInterval: Int = 10
+    ) {
         self._value = value
         self.range = range
         self.tickSpacing = tickSpacing
-        self.majorTickEvery = majorTickEvery
+        self.majorTickInterval = majorTickInterval
         self._startValue = State(initialValue: value.wrappedValue)
     }
 
@@ -65,11 +70,11 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
             let centerOffset = viewSize / 2.0
             // Visual offset is anchored to startValue — only dragTranslation moves the strip
             // This avoids a feedback loop where value changes also shift the strip
-            let baseOffset = self.offset(for: self.startValue)
+            let baseOffset = self.calculateScaleOffset(for: self.startValue)
             let dragOffset = centerOffset - baseOffset + self.dragTranslation
             let crossAxisSize = self.orientation == .horizontal ? proxy.size.height : proxy.size.width
 
-            let opacities = self.tickOpacities(dragOffset: dragOffset, viewSize: viewSize)
+            let opacities = self.calculateTickOpacities(dragOffset: dragOffset, viewSize: viewSize)
 
             self.tickScale(proxy: proxy, opacities: opacities)
                 .offset(
@@ -84,7 +89,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
                             crossAxisSize: crossAxisSize,
                             tickCount: self.tickCount,
                             tickSpacing: self.tickSpacing,
-                            majorTickEvery: self.majorTickEvery,
+                            majorTickInterval: self.majorTickInterval,
                             labelContent: labelContent,
                             opacities: opacities
                         )
@@ -106,7 +111,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
                         ? gestureValue.translation.width
                         : gestureValue.translation.height
                     state = translation
-                    let newValue = freePickerValue(
+                    let newValue = calculateDraggedValue(
                         from: self.startValue,
                         dragFraction: Value(translation) / Value(self.totalLength),
                         in: self.range
@@ -146,7 +151,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
         }
     }
 
-    private func tickOpacities(dragOffset: CGFloat, viewSize: CGFloat) -> [Double] {
+    private func calculateTickOpacities(dragOffset: CGFloat, viewSize: CGFloat) -> [Double] {
         guard self.fadeStrength > 0.0 else {
             return Array(repeating: 1.0, count: self.tickCount)
         }
@@ -176,7 +181,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
             HStack(spacing: self.tickSpacing - 1.0) {
                 ForEach(0..<self.tickCount, id: \.self) { index in
                     RulerTickMark(
-                        isMajor: index % self.majorTickEvery == 0,
+                        isMajor: index % self.majorTickInterval == 0,
                         crossAxisSize: crossAxisSize,
                         orientation: self.orientation,
                         opacity: opacities.indices.contains(index) ? opacities[index] : 1.0
@@ -187,7 +192,7 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
             VStack(spacing: self.tickSpacing - 1.0) {
                 ForEach(0..<self.tickCount, id: \.self) { index in
                     RulerTickMark(
-                        isMajor: index % self.majorTickEvery == 0,
+                        isMajor: index % self.majorTickInterval == 0,
                         crossAxisSize: crossAxisSize,
                         orientation: self.orientation,
                         opacity: opacities.indices.contains(index) ? opacities[index] : 1.0
@@ -197,10 +202,10 @@ struct FreeRulerRenderer<Value: BinaryFloatingPoint>: View {
         }
     }
 
-    private func offset(for value: Value) -> CGFloat {
+    private func calculateScaleOffset(for value: Value) -> CGFloat {
         guard self.span > 0.0 else { return 0.0 }
-        let normalized = (value - self.range.lowerBound) / self.span
-        return CGFloat(normalized) * self.totalLength
+        let normalizedValue = (value - self.range.lowerBound) / self.span
+        return CGFloat(normalizedValue) * self.totalLength
     }
 }
 

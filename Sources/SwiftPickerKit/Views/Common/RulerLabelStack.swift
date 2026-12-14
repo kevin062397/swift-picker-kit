@@ -14,13 +14,13 @@ struct RulerLabelStack: View {
     let crossAxisSize: CGFloat
     let tickCount: Int
     let tickSpacing: CGFloat
-    let majorTickEvery: Int
+    let majorTickInterval: Int
     let labelContent: PickerRulerLabelContent
     var opacities: [Double] = []
 
     var body: some View {
         let gap: CGFloat = 5.0
-        let crossOffset: CGFloat =
+        let crossAxisOffset: CGFloat =
             self.labelPlacement == .after ? self.crossAxisSize + gap : -(self.crossAxisSize + gap)
 
         if self.orientation == .horizontal {
@@ -29,10 +29,10 @@ struct RulerLabelStack: View {
                     Color.clear
                         .frame(width: 1.0, height: self.crossAxisSize)
                         .overlay(alignment: self.labelPlacement == .after ? .top : .bottom) {
-                            if index % self.majorTickEvery == 0 {
+                            if index % self.majorTickInterval == 0 {
                                 self.labelContent.makeLabel(index)
                                     .fixedSize()
-                                    .offset(y: crossOffset)
+                                    .offset(y: crossAxisOffset)
                                     .opacity(self.opacities.indices.contains(index) ? self.opacities[index] : 1.0)
                             }
                         }
@@ -45,10 +45,10 @@ struct RulerLabelStack: View {
                     Color.clear
                         .frame(width: self.crossAxisSize, height: 1.0)
                         .overlay(alignment: self.labelPlacement == .after ? .leading : .trailing) {
-                            if index % self.majorTickEvery == 0 {
+                            if index % self.majorTickInterval == 0 {
                                 self.labelContent.makeLabel(index)
                                     .fixedSize()
-                                    .offset(x: crossOffset)
+                                    .offset(x: crossAxisOffset)
                                     .opacity(self.opacities.indices.contains(index) ? self.opacities[index] : 1.0)
                             }
                         }

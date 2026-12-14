@@ -38,7 +38,7 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
         return self.values.firstIndex(of: self.selection) ?? 0
     }
 
-    private func itemOpacity(index: Int, dragOffset: CGFloat, viewSize: CGFloat) -> Double {
+    private func calculateItemOpacity(index: Int, dragOffset: CGFloat, viewSize: CGFloat) -> Double {
         guard self.fadeStrength > 0.0 else { return 1.0 }
         let center = viewSize / 2.0
         let plateau = self.fadePlateau.clamped(to: 0.0...1.0) * center
@@ -113,7 +113,7 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
     @ViewBuilder
     private func itemView(index: Int, proxy: GeometryProxy, dragOffset: CGFloat, viewSize: CGFloat) -> some View {
         let distance = CGFloat(index - self.baseIndex) + self.dragTranslation / self.itemLength
-        let opacity = self.itemOpacity(index: index, dragOffset: dragOffset, viewSize: viewSize)
+        let opacity = self.calculateItemOpacity(index: index, dragOffset: dragOffset, viewSize: viewSize)
         let isSelected = index == self.selectedIndex
 
         ScrollWheelItemView(
@@ -141,11 +141,11 @@ struct ScrollWheelRenderer<Value: Hashable, Label: View>: View {
         let translation = self.orientation == .horizontal ? value.translation.width : value.translation.height
         let offset = translation / self.itemLength
         let newIndex = (CGFloat(self.baseIndex) - offset).rounded()
-        let clamped = Int(newIndex.clamped(to: 0.0...CGFloat(self.values.count - 1)))
-        if self.values[clamped] != self.selection {
+        let clampedIndex = Int(newIndex.clamped(to: 0.0...CGFloat(self.values.count - 1)))
+        if self.values[clampedIndex] != self.selection {
             // Suppress animation on selection writes during drag so that AnyView node replacement (inside custom styles) is instant — no position jump
             withAnimation(.none) {
-                self.selection = self.values[clamped]
+                self.selection = self.values[clampedIndex]
             }
         }
     }

@@ -40,14 +40,14 @@ public struct ContinuousPicker<Value: BinaryFloatingPoint>: View {
     }
 
     public var body: some View {
-        let clamped = self.value.clamped(to: self.range)
+        let clampedValue = self.value.clamped(to: self.range)
 
         if let step {
             // Stepped: snaps to discrete tick values
             let scale = SteppedPickerScale(range: self.range, step: step)
             let snappedValue = Binding<Value>(
                 get: {
-                    scale.nearestValue(to: clamped)
+                    scale.findNearestValue(to: clampedValue)
                 },
                 set: {
                     self.value = $0
@@ -58,7 +58,7 @@ public struct ContinuousPicker<Value: BinaryFloatingPoint>: View {
             // Step-less: free continuous drag, no snapping
             let continuousValue = Binding<Value>(
                 get: {
-                    clamped
+                    clampedValue
                 },
                 set: {
                     self.value = $0
@@ -78,18 +78,18 @@ struct SteppedPickerScale<Value: BinaryFloatingPoint> {
             return
         }
 
-        let upper = range.upperBound
+        let upperBound = range.upperBound
         var values: [Value] = []
-        var current = range.lowerBound
-        while current < upper - step * 0.0001 {
-            values.append(current)
-            current += step
+        var currentValue = range.lowerBound
+        while currentValue < upperBound - step * 0.0001 {
+            values.append(currentValue)
+            currentValue += step
         }
-        values.append(upper)
+        values.append(upperBound)
         self.values = values
     }
 
-    func nearestValue(to target: Value) -> Value {
+    func findNearestValue(to target: Value) -> Value {
         self.values.min(by: { abs($0 - target) < abs($1 - target) }) ?? target
     }
 }
